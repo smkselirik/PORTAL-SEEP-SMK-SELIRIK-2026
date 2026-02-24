@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Kehadiran SEEP 2026 - SMK Selirik</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --bg: #ecf0f1;
+            --hadir: #2ecc71;
+            --thb: #f1c40f;
+            --thts: #e74c3c;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 1.8rem; }
+        header p { margin: 5px 0 0; opacity: 0.8; }
+        
+        .container {
+            flex: 1;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 400px;
+            margin: 50px auto;
+            text-align: center;
+        }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--primary); }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 4px; box-sizing: border-box;
+        }
+        button {
+            background-color: var(--accent); color: white; border: none; padding: 10px 20px;
+            border-radius: 4px; cursor: pointer; font-size: 1rem; width: 100%; transition: 0.3s;
+            margin-top: 10px;
+        }
+        button:hover { background-color: #2980b9; }
+
+        /* Main Portal */
+        #main-portal, #records-portal { display: none; }
+        .dashboard-controls {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;
+            background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: var(--secondary); color: white; }
+        
+        .radio-group { display: flex; gap: 15px; }
+        .radio-group label { cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: bold;}
+        .r-hadir { color: var(--hadir); }
+        .r-thb { color: #d4ac0d; }
+        .r-thts { color: var(--thts); }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        
+        footer {
+            background-color: var(--primary); color: white; text-align: center; padding: 15px;
+            font-size: 0.9rem; margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SMK SELIRIK</h1>
+        <p>Portal Rekod Kehadiran Pelajar Kelas SEEP Tahun 2026</p>
+    </header>
+
+    <div class="container">
+        <div id="login-screen">
+            <h2>Log Masuk Guru</h2>
+            <div class="form-group">
+                <label>ID Pengguna</label>
+                <input type="text" id="userid" placeholder="Masukkan ID">
+            </div>
+            <div class="form-group">
+                <label>Kata Laluan</label>
+                <input type="password" id="password" placeholder="Masukkan Kata Laluan">
+            </div>
+            <p id="login-error" style="color: red; display: none; font-size: 0.9rem;">ID atau Kata Laluan salah!</p>
+            <button onclick="checkLogin()">Log Masuk</button>
+        </div>
+
+        <div id="main-portal">
+            <div class="dashboard-controls">
+                <div class="form-group">
+                    <label>Nama Guru</label>
+                    <select id="guru-select">
+                        <option value="">-- Pilih Guru --</option>
+                        </select>
+                </div>
+                <div class="form-group">
+                    <label>Subjek</label>
+                    <select id="subjek-select" onchange="updateStudents()">
+                        <option value="">-- Pilih Subjek --</option>
+                        <option value="English Language">English Language</option>
+                        <option value="Sejarah">Sejarah</option>
+                        <option value="Mathematics">Mathematics / Matematik</option>
+                        <option value="Sains">Sains</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Additional Mathematics">Additional Mathematics</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tingkatan</label>
+                    <select id="tingkatan-select">
+                        <option value="">-- Pilih Tingkatan --</option>
+                        <option>Tingkatan 1</option><option>Tingkatan 2</option><option>Tingkatan 3</option>
+                        <option>Tingkatan 4 (ART)</option><option>Tingkatan 4 (Science)</option>
+                        <option>Tingkatan 5 (Art)</option><option>Tingkatan 5 (Science)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kumpulan</label>
+                    <select id="kumpulan-select" onchange="updateStudents()">
+                        <option value="">-- Pilih Kumpulan --</option>
+                        <option value="Diamond">Diamond</option>
+                        <option value="Ruby">Ruby</option>
+                        <option value="Sapphire">Sapphire</option>
+                        <option value="Emerald">Emerald</option>
+                        <option value="Amethyst">Amethyst</option>
+                        <option value="Jadeite">Jadeite</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Sesi</label>
+                    <select id="sesi-select">
+                        <option value="">-- Pilih Sesi --</option>
+                        <script>
+                            for(let i=1; i<=18; i++) document.write(`<option value="Sesi ${i}">Sesi ${i} / Session ${i}</option>`);
+                        </script>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tarikh</label>
+                    <input type="date" id="tarikh-select">
+                </div>
+            </div>
+
+            <div id="student-list-container" style="display: none;">
+                <h3 id="senarai-tajuk">Senarai Pelajar</h3>
+                <table id="student-table">
+                    <thead>
+                        <tr>
+                            <th>Bil</th>
+                            <th>Nama Pelajar</th>
+                            <th>Status Kehadiran</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-tbody"></tbody>
+                </table>
+                <div class="btn-group">
+                    <button onclick="simpanKehadiran()">Simpan & Hantar ke Sistem</button>
+                    <button style="background-color: var(--secondary);" onclick="paparRekod()">Papar Rekod Kehadiran</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="records-portal">
+            <h2>Rekod Kehadiran Kelas</h2>
+            <div id="rekod-info" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;"></div>
+            <table id="rekod-table">
+                <thead>
+                    <tr>
+                        <th>Nama Pelajar</th>
+                        <th>Hadir (H)</th>
+                        <th>Tidak Hadir Bersebab (THB)</th>
+                        <th>Tidak Hadir Tanpa Sebab (THTS)</th>
+                        <th>Peratus Kehadiran</th>
+                    </tr>
+                </thead>
+                <tbody id="rekod-tbody"></tbody>
+            </table>
+            <button onclick="kembaliKePortal()" style="max-width: 200px; background-color: #7f8c8d;">Kembali</button>
+            <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vTzdo40YLRgYl2vcfK8lW2RgOK6WTErrzD2Bye_VjNFH5h_o0a5kPHVJkex4wCuRn5Ls0N0nU6nMeih/pubhtml" target="_blank" style="display:inline-block; margin-top:15px; color: var(--accent); text-decoration: none; font-weight: bold;">Lihat Penuh di Google Sheets -></a>
+        </div>
+
+    </div>
+
+    <footer>
+        Hakcipta NDJE@Selirik, Kapit 2026
+    </footer>
+
+    <script>
+        // Data Guru
+        const senaraiGuru = [
+            "NATALIE DAMIE ANAK JACOB ENGGAH", "RUNA ANAK SANGGONG", "ARNOLD AUGUSTINE JUNIOR", 
+            "DARREN GILBERT ANAK KOH", "GEORGE CHONG", "LORRAINNA SIERRA ANAK MEGONG", 
+            "SANTI ANAK THOMAS NANANG", "CHRISTINA GADING ANAK MERING", "AUDIE PETER ANAK JOACHIM", 
+            "VANESSA PUTEH", "MOHD FARIDH REZZA BIN MOHD SABLI", "BELLA ALFEYANA BOBBY", 
+            "GRAY ANAK JOWIM@JOWIN", "KAREN ANAK MAWAS", "AQKMAL HAZIM BIN MUD", "JACKSON LEON ANAK SEBA", 
+            "YONG KAI SIONG", "ALEXANDRA ANAK ANDREW KANA", "TIONG SIEW HOON", "TONY WONG CHEE LOONG", 
+            "GONZALES ANAK ABING", "NURUL SAMIZA BINTI ABANG", "NURSYAMIERA BINTI MAJAIE", 
+            "ANDREA ANAK RIWIK", "MUHAMMAD HANIF IQWAN BIN ABD AZIZ", "MOHD. JAIEROL BIN JUMIN", 
+            "NUR ATHIRAH BINTI MD NOR", "MELISSA BINTI MANDE", "THANNIE BINTI BETTY", "DIANA ANAK LIMBI", 
+            "NORSYAZWANI BINTI SALAINI", "SIA KANG YEE", "CHE MOHD UDAIY BIN CHE ABDUL HADI", 
+            "BRENDA AIMA ANAK JOSHUA MARIYAM", "CATHERINE TING LEH MEE", "AMMY CYNTHIA ANAK ACHAN", 
+            "STEPHANIE ANAK JUKY", "NUR ELLYSHA BINTI NUR MUSWARIE"
+        ];
+
+        const guruSelect = document.getElementById('guru-select');
+        senaraiGuru.forEach(g => {
+            let opt = document.createElement('option');
+            opt.value = g; opt.innerHTML = g;
+            guruSelect.appendChild(opt);
+        });
+
+        // Data Pelajar Mudah (Disingkatkan untuk contoh - boleh masukkan list penuh di sini)
+        const dataPelajar = {
+            "English Language": {
+                "Amethyst": ["ARABELLA OLIVIA DINDAT ANAK FREDDY", "MELLISSA ANAK GAWAN", "ANESTASIA LINGGAU ANAK SEMPUN", "HARRISON INSUL ANAK JOSEPH", "KRISTINA LEMBA ANAK GAYAH", "PRISCASIA SELIMAH ANAK BUDIT", "ELPIE RIMBO ANAK WONG", "REVALYN WULAN ANAK BARIENG", "ALFRED MICHAEL HANDRICK", "JHESSHENIA SHIERRA UYAH ANAK JEFFERY JENAT", "KERIN ANAK SILO", "ROLAND TERROW ANAK JENIFFER", "SHERRY EVETTE ANAK UNCHAT", "EMYLINE NAWAH ANAK JIMMY", "FAYVRIENZIER NGALANG ANAK JUSTIN", "FELICIA ABRINA ANAK LARRY BOL", "SENORITA JENNY ANAK JUNIT", "CLAUDIA ANAK REAGAN PURONG", "ELLIZEBERTH BEATRISHA ANAK JOHAN", "NATASHA MINA ANAK MICHEAL", "SZOTYSCY ZALESKY ANAK KENNEDY", "EMILLY ANAK BELAWING", "LARA ATIKA EVA ANAK RAMLEE", "PRISHILLA SAYU ANAK BUDIT", "VERONICA MELISA ANAK BANYAN", "MACKEZINE ALIESTER ANAK IGAI"],
+                "Diamond": ["NELSON KUBU NYELANG ANAK BANJING", "NELSON MOSES ANAK RAMIT", "SIMEON KANA TING TIAN QIN", "ANDRIAN ALVEY EYRICK ANAK SAIN", "FRANCISCA ANAK ICHONG", "JESRINA TALUN ANAK JALIN", "SAMUELL JALI ANAK JOHNNY", "CELVIEN LENKAN ANAK FABIAN FINTON", "ELIEZER LAHANG ANTHONY", "JOHNSYTEARL MARVELL ENDIN ANAK JOHNNY MANDAU"],
+                "Ruby": ["ALLEXTRALESES GREFESONE JAYA ANAK MADYUM MASSUIL", "CLAUDIOUS DASS ANAK DIYAU", "PATRICKSON BARIENG ANAK PHILLIP", "VONICA INYANG ANAK UCHIE", "CENTIA ANAK REAGAN PURONG"],
+                "Sapphire": ["DAUGLOS RYYAN ANAK MINELA", "EDWARD BANTIN ANAK SAET", "GLORIYA CHRISYA ANAK DARI"],
+                "Emerald": ["ALLBENTINO SEBUANG ANAK ENJA", "AVINA JAZZNIN ANAK PININ"]
+            },
+            "Sejarah": {
+                "Amethyst": ["CATTY NATALIA ENTHO ANAK THOMSON", "ELISHA ANAK JACOB", "JESRINA TALUN ANAK JALIN"],
+                "Diamond": ["CHRISSIA VICTORIA AGENIS ANAK PAU", "JEFERY ANDY ANAK INGGAI"]
+            },
+            "Biology": { "Jadeite": ["CARISSA GIRLGOLENZ AK ROY", "CLAUDIA UMBAN ANAK BEDINDANG", "ELNYXIS ARABELLA ANAK MANCHA", "ELVERRA WELYNMINNIA ANAK JOSEPH", "JANNEFA EVALISTA ANAK AKING"] },
+            "Physics": { "Jadeite": ["ABEL DARIUS ANAK JANIN", "BEATRICE ANAK GANI", "CARISSA GIRLGOLENZ AK ROY", "CLAUDIA UMBAN ANAK BEDINDANG", "ELNYXIS ARABELLA ANAK MANCHA", "ELVERRA WELYNMINNIA ANAK JOSEPH", "JANNEFA EVALISTA ANAK AKING", "NUR SAFIRA BINTI ABDULLAH", "RACHEALLYNA FRANCISCA ANAK RICKY AMBANG", "TATIANA ITAU ANAK ANDY", "VANESSA KURAZ ANAK AMBROSE AJI"] },
+            "Chemistry": { "Jadeite": ["ABEL DARIUS ANAK JANIN", "BEATRICE ANAK GANI", "CARISSA GIRLGOLENZ AK ROY"] },
+            "Additional Mathematics": { "Jadeite": ["ABEL DARIUS ANAK JANIN", "BEATRICE ANAK GANI", "CARISSA GIRLGOLENZ AK ROY"] }
+        };
+
+        // Fungsi Log Masuk
+        function checkLogin() {
+            const id = document.getElementById('userid').value;
+            const pass = document.getElementById('password').value;
+            
+            if (id === 'Guru' && pass === 'SEEP2026') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-portal').style.display = 'block';
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        // Fungsi Kemaskini Senarai Pelajar
+        function updateStudents() {
+            const subjek = document.getElementById('subjek-select').value;
+            const kumpulan = document.getElementById('kumpulan-select').value;
+            const container = document.getElementById('student-list-container');
+            const tbody = document.getElementById('student-tbody');
+            
+            tbody.innerHTML = '';
+            
+            if (subjek && kumpulan && dataPelajar[subjek] && dataPelajar[subjek][kumpulan]) {
+                const senarai = dataPelajar[subjek][kumpulan];
+                document.getElementById('senarai-tajuk').innerText = `Subjek: ${subjek} | Kumpulan ${kumpulan}`;
+                
+                senarai.forEach((nama, index) => {
+                    let tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${nama}</td>
+                        <td>
+                            <div class="radio-group">
+                                <label class="r-hadir"><input type="radio" name="status_${index}" value="Hadir" checked> Hadir</label>
+                                <label class="r-thb"><input type="radio" name="status_${index}" value="THB"> THB</label>
+                                <label class="r-thts"><input type="radio" name="status_${index}" value="THTS"> THTS</label>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+       // Fungsi Simpan dan Hantar Data Sebenar
+        function simpanKehadiran() {
+            const guru = document.getElementById('guru-select').value;
+            const subjek = document.getElementById('subjek-select').value;
+            const tingkatan = document.getElementById('tingkatan-select').value;
+            const kumpulan = document.getElementById('kumpulan-select').value;
+            const sesi = document.getElementById('sesi-select').value;
+            const tarikh = document.getElementById('tarikh-select').value;
+
+            // Semak jika ada maklumat yang tertinggal
+            if(!guru || !subjek || !tingkatan || !kumpulan || !sesi || !tarikh) {
+                alert("Sila lengkapkan semua butiran di atas (Tarikh, Guru, Subjek, Tingkatan, Kumpulan, Sesi) sebelum menghantar!");
+                return;
+            }
+
+            const tbody = document.getElementById('student-tbody');
+            const rows = tbody.getElementsByTagName('tr');
+            let senaraiPelajar = [];
+
+            // Kumpul data kehadiran setiap pelajar dalam jadual
+            for (let i = 0; i < rows.length; i++) {
+                let nama = rows[i].cells[1].innerText;
+                let statusRadios = document.getElementsByName('status_' + i);
+                let status = "Tiada Rekod";
+                for (let j = 0; j < statusRadios.length; j++) {
+                    if (statusRadios[j].checked) {
+                        status = statusRadios[j].value;
+                        break;
+                    }
+                }
+                senaraiPelajar.push({nama: nama, status: status});
+            }
+
+            const dataKehadiran = {
+                tarikh: tarikh,
+                guru: guru,
+                tingkatan: tingkatan,
+                kumpulan: kumpulan,
+                subjek: subjek,
+                sesi: sesi,
+                pelajar: senaraiPelajar
+            };
+
+            // SILA TAMPAL URL WEB APP ANDA DI SINI
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbwCuxz1Cc5mcmmbvkMHgAMmKPWwUHhyy_bZIlJz7PLbLWdSs_442MVCDuwQlgjuhajj/exec'; 
+
+            alert("Data sedang dihantar ke Google Sheets. Sila tunggu sebentar...");
+
+            fetch(scriptURL, {
+                method: 'POST',
+                // Gunakan 'text/plain' untuk mengelakkan ralat CORS pada pelayar
+                body: JSON.stringify(dataKehadiran),
+                headers: {
+                    "Content-Type": "text/plain;charset=utf-8",
+                }
+            })
+            .then(response => {
+                alert("Tahniah! Kehadiran berjaya direkodkan ke dalam Google Sheets SMK Selirik.");
+                // Boleh kosongkan semula form jika mahu
+            })
+            .catch(error => {
+                console.error('Ralat:', error);
+                alert("Terdapat ralat semasa menghantar data. Sila semak sambungan internet anda.");
+            });
+        }
+            // Simulasi data rekod
+            if (subjek && kumpulan && dataPelajar[subjek] && dataPelajar[subjek][kumpulan]) {
+                const senarai = dataPelajar[subjek][kumpulan];
+                senarai.forEach(nama => {
+                    // Rawak nombor untuk simulasi 
+                    let h = Math.floor(Math.random() * 5) + 5; 
+                    let thb = Math.floor(Math.random() * 2);
+                    let thts = Math.floor(Math.random() * 2);
+                    let total = h + thb + thts;
+                    let peratus = total > 0 ? ((h / total) * 100).toFixed(2) : 0;
+
+                    let color = peratus > 80 ? 'green' : (peratus > 50 ? 'orange' : 'red');
+
+                    let tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${nama}</td>
+                        <td style="color:var(--hadir); font-weight:bold;">${h}</td>
+                        <td style="color:#d4ac0d; font-weight:bold;">${thb}</td>
+                        <td style="color:var(--thts); font-weight:bold;">${thts}</td>
+                        <td style="color:${color}; font-weight:bold;">${peratus}%</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function kembaliKePortal() {
+            document.getElementById('records-portal').style.display = 'none';
+            document.getElementById('main-portal').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
